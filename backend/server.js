@@ -4,7 +4,6 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import doctorRoutes from './routes/doctor.js';
-import express from "express";
 import path from "path";
 
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DoctorCard from "./DoctorCard";
 import styles from "../styles/Dashboard.module.css";
+import Marquee from "react-fast-marquee";
 
 export default function Dashboard() {
   const [doctors, setDoctors] = useState([]);
@@ -12,7 +13,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!user) navigate("/login");
     fetchDoctors();
-  }, []);
+  }, [navigate, user]);
 
   const fetchDoctors = async () => {
     const res = await fetch("http://localhost:5000/api/doctors");
@@ -87,9 +88,9 @@ export default function Dashboard() {
       )}
 
       <section className={styles.hospitalInfo}>
-        <marquee behavior="scroll" direction="left" className={styles.marquee}>
+        <Marquee behavior="scroll" direction="left" className={styles.marquee}>
           <h1>BM Hospital - Best Care for Your Health</h1>
-        </marquee>
+        </Marquee>
 
         <div className={styles.infoBoxes}>
           <div className={styles.infoBox}>
