@@ -1,15 +1,14 @@
-import express from 'express';
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import cors from 'cors';
-import authRoutes from './routes/auth.js';
-import doctorRoutes from './routes/doctor.js';
-import path from "path";
+const express = require('express');
+const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+const cors = require('cors');
+const authRoutes = require('./routes/auth.js');
+const doctorRoutes = require('./routes/doctor.js') ;
+const path = require('path');
 
 dotenv.config();
 
 const app = express();
-const __dirname = path.resolve();
 
 app.use("/images", express.static(path.join(__dirname, "public/images")));
 

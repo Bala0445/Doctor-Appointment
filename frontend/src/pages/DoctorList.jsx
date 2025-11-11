@@ -1,5 +1,8 @@
-import React from "react";
-import styles from "../styles/DoctorList.css";
+import React, { useState, useEffect, useContext } from "react";
+import styled from "styled-components";
+import { useNavigate } from "react-router-dom";
+import API from "../api"; // ✅ Centralized Axios instance
+import { AppContext } from "../context/AppContext"; // ✅ Make sure this path matches your project
 
 // Styled components
 const Container = styled.div`
@@ -26,7 +29,7 @@ const Card = styled.div`
   width: 220px;
   text-align: center;
   border-radius: 15px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
   transition: all 0.3s ease;
   cursor: pointer;
   color: #fff;
@@ -50,13 +53,13 @@ const BookButton = styled.button`
   padding: 8px 15px;
   border: none;
   border-radius: 6px;
-  background-color: ${props => (props.booked ? "#4caf50" : "#ff6f61")};
+  background-color: ${(props) => (props.booked ? "#4caf50" : "#ff6f61")};
   color: #fff;
-  cursor: ${props => (props.booked ? "not-allowed" : "pointer")};
+  cursor: ${(props) => (props.booked ? "not-allowed" : "pointer")};
   transition: 0.3s;
 
   &:hover {
-    background-color: ${props => (props.booked ? "#4caf50" : "#ff3b2f")};
+    background-color: ${(props) => (props.booked ? "#4caf50" : "#ff3b2f")};
   }
 `;
 
@@ -64,54 +67,68 @@ export default function DoctorList() {
   const { user } = useContext(AppContext);
   const navigate = useNavigate();
   const [doctors, setDoctors] = useState([]);
-  const [bookedDoctors, setBookedDoctors] = useState([]); // IDs of booked doctors
+  const [bookedDoctors, setBookedDoctors] = useState([]); // store IDs of booked doctors
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/doctors")
-      .then(res => res.json())
-      .then(data => setDoctors(data))
-      .catch(err => console.error(err));
+    // ✅ Fetch doctors
+    const fetchDoctors = async () => {
+      try {
+        const res = await API.get("/api/doctors");
+        setDoctors(res.data);
+      } catch (err) {
+        console.error("Error fetching doctors:", err);
+        alert("Failed to load doctors.");
+      }
+    };
 
-    if (user) {
-      fetch(`http://localhost:5000/api/users/${user._id}/bookedDoctors`)
-        .then(res => res.json())
-        .then(data => setBookedDoctors(data.map(d => d._id)))
-        .catch(err => console.error(err));
-    }
+    // ✅ Fetch booked doctors if user is logged in
+    const fetchBookedDoctors = async () => {
+      if (!user) return;
+      try {
+        const res = await API.get(`/api/users/${user._id}/bookedDoctors`);
+        setBookedDoctors(res.data.map((d) => d._id));
+      } catch (err) {
+        console.error("Error fetching booked doctors:", err);
+      }
+    };
+
+    fetchDoctors();
+    fetchBookedDoctors();
   }, [user]);
 
+  // ✅ Book doctor
   const handleBook = async (doctorId) => {
     if (!user) {
-      alert("You must be logged in to book an appointment!");
+      alert("Please log in to book a doctor!");
       navigate("/login");
       return;
     }
 
     try {
-      const res = await fetch(`http://localhost:5000/api/users/${user._id}/bookDoctor`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ doctorId }),
+      const res = await API.post(`/api/users/${user._id}/bookDoctor`, {
+        doctorId,
       });
-      const data = await res.json();
 
-      if (res.ok) {
-        alert(`Doctor ${data.name} booked successfully!`);
-        setBookedDoctors(prev => [...prev, doctorId]);
+      if (res.status === 200) {
+        alert(`Doctor booked successfully!`);
+        setBookedDoctors((prev) => [...prev, doctorId]);
       } else {
-        alert(data.message || "Booking failed");
+        alert(res.data.message || "Booking failed!");
       }
     } catch (err) {
-      console.error(err);
-      alert("Something went wrong!");
+      console.error("Booking error:", err);
+      alert("Something went wrong while booking the doctor.");
     }
   };
 
   return (
     <Container>
-      {doctors.map(doc => (
+      {doctors.map((doc) => (
         <Card key={doc._id}>
-          <DoctorImage src={doc.image || "https://via.placeholder.com/120"} alt={doc.name} />
+          <DoctorImage
+            src={doc.image || "https://via.placeholder.com/120"}
+            alt={doc.name}
+          />
           <p>{doc.name}</p>
           <p>{doc.speciality}</p>
           <BookButton

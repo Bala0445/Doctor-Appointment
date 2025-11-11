@@ -1,5 +1,5 @@
 // models/User.js
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const bookedDoctorSchema = new mongoose.Schema({
   doctorId: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor" },
@@ -15,4 +15,4 @@ const userSchema = new mongoose.Schema({
   bookedDoctors: [bookedDoctorSchema],
 });
 
-export default mongoose.model("User", userSchema);
+module.exports =  mongoose.model("User", userSchema);

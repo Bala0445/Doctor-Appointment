@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import Doctor from './models/Doctor.js';
+const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+const Doctor = require('./models/Doctor.js');
 
 dotenv.config();
 

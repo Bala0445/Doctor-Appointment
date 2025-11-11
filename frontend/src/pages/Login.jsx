@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "../styles/Login.module.css";
+import API from "../api";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -10,16 +11,23 @@ export default function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    const res = await fetch("http://localhost:5000/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, password }),
-    });
-    const data = await res.json();
-    alert(data.message);
-    if (res.ok) {
-      localStorage.setItem("user", JSON.stringify(data.user));
+
+    try {
+      // ✅ Axios handles headers & JSON automatically
+      const res = await API.post("/api/auth/login", {
+        username,
+        email,
+        password,
+      });
+
+      alert(res.data.message);
+
+      // ✅ Successful login → store user and redirect
+      localStorage.setItem("user", JSON.stringify(res.data.user));
       navigate("/dashboard");
+    } catch (err) {
+      console.error("Login error:", err);
+      alert(err.response?.data?.message || "Login failed");
     }
   };
 

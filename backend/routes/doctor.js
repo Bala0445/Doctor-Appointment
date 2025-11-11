@@ -1,6 +1,6 @@
-import express from 'express';
-import Doctor from '../models/Doctor.js';
-import User from '../models/User.js';
+const express = require('express');
+const Doctor = require('../models/Doctor.js');
+const User = require('../models/User.js');
 
 const router = express.Router();
 
@@ -31,4 +31,4 @@ router.post('/unbook', async (req,res)=>{
     res.json({ message:'Doctor unbooked' });
 });
 
-export default router;
+module.exports = router;

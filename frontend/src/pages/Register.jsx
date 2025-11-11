@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "../styles/Register.module.css";
+import API from "../api"; // ✅ centralized Axios instance
 
 export default function Register() {
   const [username, setUsername] = useState("");
@@ -11,18 +12,26 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+
     if (password !== confirmPassword) {
       alert("Passwords do not match");
       return;
     }
-    const res = await fetch("http://localhost:5000/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, password }),
-    });
-    const data = await res.json();
-    alert(data.message);
-    if (res.ok) navigate("/login");
+
+    try {
+      // ✅ Axios automatically sets headers and stringifies JSON
+      const res = await API.post("/api/auth/register", {
+        username,
+        email,
+        password,
+      });
+
+      alert(res.data.message);
+      navigate("/login");
+    } catch (err) {
+      console.error("Register error:", err);
+      alert(err.response?.data?.message || "Registration failed");
+    }
   };
 
   return (
