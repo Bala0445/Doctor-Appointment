@@ -33,4 +33,4 @@ app.use('/api/doctors', doctorRoutes);
 
 // ✅ Only ONE app.listen — using Render’s dynamic port
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(Server running on port ${PORT}));
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
